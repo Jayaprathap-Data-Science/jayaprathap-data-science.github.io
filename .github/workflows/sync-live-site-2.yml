@@ -1,0 +1,23 @@
+name: sync-live-site-2
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: pull-site
+        run: |
+          set -e
+          git ls-files -z | grep -zv '^.github/' | xargs -0 -r git rm -q --ignore-unmatch || true
+          for p in assets/appa-figure.jpg assets/appa-portrait.jpg assets/bikes/cb750f-1970.glb assets/bikes/harley-custom-bobber.glb assets/bikes/kawasaki-ninja-zx10r.glb assets/garage/appa-fold.webp assets/garage/appa-look.webp assets/garage/garage-showroom.glb assets/logo-mark-light.png assets/repair/brake-still.webp assets/repair/brake.webp assets/repair/engine-still.webp assets/repair/engine.webp assets/repair/wheel-still.webp assets/repair/wheel.webp assets/works/appa-done.webp assets/works/appa-note.webp assets/works/appa-spanner.webp assets/works/appa-think.webp bikeville.css bikeville.js cb750.js contactScene.js floor-film-poster.jpg floor-film.mp4 floorGarage.js fonts/noto-sans-tamil-tamil.woff2 fonts/saira-latin-var.woff2 heroNinja.js index.html introBike.js introOpen.js optimized/bike.glb questionsPopup.js vendor/three/build/three.core.js vendor/three/build/three.module.js vendor/three/examples/jsm/libs/meshopt_decoder.module.js vendor/three/examples/jsm/loaders/GLTFLoader.js vendor/three/examples/jsm/utils/BufferGeometryUtils.js vendor/three/examples/jsm/utils/SkeletonUtils.js worksBike.js; do
+            mkdir -p "$(dirname "$p")"
+            curl -fsSL "https://sri-lakshmi-auto-works.netlify.app/$p" -o "$p"
+          done
+          : > .nojekyll
+          git config user.name site-sync
+          git config user.email actions@users.noreply.github.com
+          git add -A
+          git commit -m "Sync the live site: 42 files, no strays" || echo none
+          git push
