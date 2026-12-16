@@ -1,0 +1,30 @@
+name: mirror
+on: workflow_dispatch
+permissions:
+  pages: write
+  id-token: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: fetch from surge
+        run: |
+          mkdir -p out
+          for p in index.html bikeville.css bikeville.js questionsPopup.js cb750.js contactScene.js floorGarage.js heroNinja.js introBike.js introOpen.js worksBike.js floor-film.mp4 floor-film-poster.jpg .nojekyll assets/appa-figure.jpg assets/appa-portrait.jpg assets/logo-mark-light.png assets/bikes/cb750f-1970.glb assets/bikes/harley-custom-bobber.glb assets/bikes/kawasaki-ninja-zx10r.glb assets/garage/appa-fold.webp assets/garage/appa-look.webp assets/garage/garage-showroom.glb assets/repair/engine-still.webp assets/works/appa-done.webp assets/works/appa-note.webp assets/works/appa-spanner.webp assets/works/appa-think.webp fonts/noto-sans-tamil-tamil.woff2 fonts/saira-latin-var.woff2 optimized/bike.glb vendor/three/build/three.module.js vendor/three/build/three.core.js vendor/three/examples/jsm/loaders/GLTFLoader.js vendor/three/examples/jsm/libs/meshopt_decoder.module.js; do
+            mkdir -p "out/$(dirname "$p")"
+            curl -sSfL "https://sri-lakshmi-auto-works.surge.sh/$p" -o "out/$p"
+          done
+          ls -R out | head -50
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
