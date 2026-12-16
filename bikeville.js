@@ -149,8 +149,8 @@
     const garage = new IntersectionObserver(es => {
       if (!es.some(e => e.isIntersecting)) return;
       garage.disconnect();
-      import('./floorGarage.js').then(m => m.mountFloorGarage(garageStage)).catch(() => {});
-    }, { rootMargin: '400px' });
+      import('./floorGarage.js').then(m => m.mountFloorGarage(garageStage)).then(() => garageStage.classList.add('ready')).catch(() => {});
+    }, { rootMargin: '120px' });
     garage.observe(garageStage);
   }
 
@@ -172,6 +172,21 @@
     hio.observe(hero);
   }
 
+
+  /* the floor film is hidden below 1099px by the stylesheet, so on a phone it is
+     never requested at all: the source is only attached when the wide layout runs */
+  const film = document.querySelector('#floor .floor-film video');
+  if (film && film.dataset.src) {
+    const wide = matchMedia('(min-width:1100px)');
+    const arm = () => {
+      if (!wide.matches || film.dataset.armed) return;
+      film.dataset.armed = '1';
+      film.src = film.dataset.src;
+      film.play().catch(() => {});
+    };
+    arm();
+    wide.addEventListener('change', arm);
+  }
   const pill = $('.pill');
   pill.insertAdjacentHTML('beforeend',
     '<button class="burger" type="button" aria-expanded="false" aria-controls="menu">' +

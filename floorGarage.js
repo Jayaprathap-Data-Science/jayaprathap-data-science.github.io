@@ -235,9 +235,14 @@ export async function mountFloorGarage(stage) {
   const group = new THREE.Group();
   group.position.set(0, 0, 0.6)   // the U sits on the hall's centre line;
   scene.add(group);
-  for (const [name, src, slot] of BIKES) {
-    let g;
-    try { g = await loader.loadAsync(src); } catch (err) { continue; }
+  /* the three machines are fetched together, not one after another: on a phone
+     connection a serial chain of four models is what made the room arrive late */
+  const shipped = await Promise.all(BIKES.map(async ([name, src, slot]) => {
+    try { return { name, gltf: await loader.loadAsync(src), slot }; } catch (err) { return null; }
+  }));
+  for (const item of shipped) {
+    if (!item) continue;
+    const { gltf: g, slot } = item;
     const o = g.scene;
     let box = new THREE.Box3().setFromObject(o, true);
     let size = box.getSize(new THREE.Vector3());
