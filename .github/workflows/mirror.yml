@@ -1,24 +1,37 @@
 name: mirror
-on: workflow_dispatch
+
+# Deploys GitHub Pages from this repo's own files.
+# The site source lives here: index.html, bikeville.css/js, questionsPopup.js,
+# the scene modules, assets/, fonts/, optimized/ and vendor/. Nothing is fetched
+# from an external host at deploy time, so a deploy cannot lose the site.
+
+on:
+  workflow_dispatch
+
 permissions:
+  contents: read
   pages: write
   id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: fetch from surge
+      - uses: actions/checkout@v4
+      - name: Stage the site files
         run: |
-          mkdir -p out
-          for p in index.html bikeville.css bikeville.js questionsPopup.js cb750.js contactScene.js floorGarage.js heroNinja.js introBike.js introOpen.js worksBike.js floor-film.mp4 floor-film-poster.jpg assets/appa-figure.jpg assets/appa-portrait.jpg assets/logo-mark-light.png assets/bikes/cb750f-1970.glb assets/bikes/harley-custom-bobber.glb assets/bikes/kawasaki-ninja-zx10r.glb assets/garage/appa-fold.webp assets/garage/appa-look.webp assets/garage/garage-showroom.glb assets/repair/engine-still.webp assets/works/appa-done.webp assets/works/appa-note.webp assets/works/appa-spanner.webp assets/works/appa-think.webp fonts/noto-sans-tamil-tamil.woff2 fonts/saira-latin-var.woff2 optimized/bike.glb vendor/three/build/three.module.js vendor/three/build/three.core.js vendor/three/examples/jsm/loaders/GLTFLoader.js vendor/three/examples/jsm/libs/meshopt_decoder.module.js vendor/three/examples/jsm/utils/BufferGeometryUtils.js vendor/three/examples/jsm/utils/SkeletonUtils.js; do
-            mkdir -p "out/$(dirname "$p")"
-            curl -sSfL "https://sri-lakshmi-auto-works.surge.sh/$p" -o "out/$p"
-          done
-          touch out/.nojekyll
-          find out -type f | wc -l
+          set -e
+          mkdir -p "$RUNNER_TEMP/site"
+          rsync -a --exclude='.git/' --exclude='.github/' ./ "$RUNNER_TEMP/site/"
+          touch "$RUNNER_TEMP/site/.nojekyll"
+          find "$RUNNER_TEMP/site" -type f | wc -l
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: out
+          path: ${{ runner.temp }}/site
   deploy:
     needs: build
     runs-on: ubuntu-latest
