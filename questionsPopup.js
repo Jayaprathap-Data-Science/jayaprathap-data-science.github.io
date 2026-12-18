@@ -19,9 +19,9 @@
 
   /* every question is answerable from what the page already says */
   const ENQUIRIES = [
-    ['Is the shop open today?', 'Yes sir, 8:30 to 8 every day.'],
+    ['Is the shop open today?', 'Yes sir, 8:30 to 8, Monday to Saturday. Sunday holiday.'],
     ['Do you service all bikes?', 'All bikes, all work. Bring it in.'],
-    ['Can I come in the evening?', 'Till 8 PM. Any day.'],
+    ['Can I come in the evening?', 'Till 8 PM, Monday to Saturday.'],
     ['Where is the shop exactly?', 'Gandhi Nagar Road, Kunnathur.'],
     ['Do you do water wash too?', 'Yes, water wash also.'],
     ['My bike is not starting.', 'Bring it in, we will look at it.']

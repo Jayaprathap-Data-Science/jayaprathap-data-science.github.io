@@ -385,7 +385,7 @@ body.menu-open #menu{clip-path:inset(0);pointer-events:auto}
 
 /* ---------- the two customer sections: the fact first, the action under it ----------
    Phone and address are the content; the buttons are the way through to them.
-   Every value is content.js; the hours are his, given on 15 Dec: 8:30 AM - 8:00 PM, every day.
+   Every value is content.js; the hours are his: 8:30 AM - 8:00 PM Monday to Saturday, Sunday closed (confirmed 18 Dec).
    No pin, no email. */
 #contact .fact{position:relative;z-index:3;margin-top:clamp(16px,2.2vw,28px)}
 #contact .fact .big{display:inline-block;font-weight:900;font-stretch:62%;font-variant-numeric:tabular-nums;
